@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { motion } from "framer-motion";
 import { API_BASE_URL } from "../config/api";
-import SocialAuthButtons from "./SocialAuthButtons";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 
 const staggerParent = {
   hidden: { opacity: 0 },

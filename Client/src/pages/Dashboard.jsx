@@ -3,10 +3,10 @@ import { motion } from "motion/react";
 import { toast, Toaster } from "sonner";
 import { API_BASE_URL } from "../config/api";
 import { useAuth } from "../context/AuthContext";
-import SelectDropdown from "./SelectDropdown";
-import DatePicker from "./DatePicker";
-import TrialMailComposer from "./TrialMailComposer";
-import Pagination from "./Pagination";
+import SelectDropdown from "../components/SelectDropdown";
+import DatePicker from "../components/DatePicker";
+import TrialMailComposer from "../components/TrialMailComposer";
+import Pagination from "../components/Pagination";
 
 const ADMIN_PAGE_SIZE = 5;
 

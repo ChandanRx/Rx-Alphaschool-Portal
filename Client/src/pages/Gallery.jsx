@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Calendar, Camera, ChevronRight, Images, MapPin, Search, Trophy, Users } from "lucide-react";
 import { motion } from "motion/react";
-import SelectDropdown from "./SelectDropdown";
+import SelectDropdown from "../components/SelectDropdown";
 
 const eventsGallery = [
   {

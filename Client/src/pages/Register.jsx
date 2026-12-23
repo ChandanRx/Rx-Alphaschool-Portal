@@ -5,8 +5,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { API_BASE_URL } from "../config/api";
 import { useAuth } from "../context/AuthContext";
-import SelectDropdown from "./SelectDropdown";
-import DatePicker from "./DatePicker";
+import SelectDropdown from "../components/SelectDropdown";
+import DatePicker from "../components/DatePicker";
 
 const calculateAgeFromDob = (dob) => {
   if (!dob) return "";

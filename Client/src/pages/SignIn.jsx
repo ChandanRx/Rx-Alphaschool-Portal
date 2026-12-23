@@ -4,7 +4,7 @@ import { Toaster, toast } from "sonner";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { API_BASE_URL } from "../config/api";
-import SocialAuthButtons from "./SocialAuthButtons";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 
 const staggerParent = {
   hidden: { opacity: 0 },
