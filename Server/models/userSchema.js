@@ -5,9 +5,24 @@ const userSchema = new mongoose.Schema(
   {
     fullname: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    age: { type: Number, min: 18, max: 22 },
+    password: {
+      type: String,
+      required: function () {
+        return this.authProvider !== "google";
+      },
+    },
+    googleId: { type: String, unique: true, sparse: true },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+    age: { type: Number, min: 14, max: 30 },
     department: { type: String },
+    year: { type: String },
+    rollNumber: { type: String },
+    bloodGroup: { type: String },
+    bio: { type: String },
     profilePic: { type: String },
     contactNumber: { type: String },
     role: {
@@ -27,7 +42,7 @@ const userSchema = new mongoose.Schema(
 
 
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password") || !this.password) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
   next();
@@ -35,6 +50,7 @@ userSchema.pre("save", async function (next) {
 
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

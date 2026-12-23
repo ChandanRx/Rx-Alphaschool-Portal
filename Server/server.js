@@ -8,6 +8,7 @@ const sportsRoutes = require('./routes/sportRoutes')
 const eventsRoutes = require("./routes/eventRoutes")
 const dbconnect = require("./config/dbconnection");
 const createDefaultAdmin = require("./config/createAdmin");
+const seedDemoData = require("./config/seedDemoData");
 const app = express();
 
 app.use(express.json());
@@ -19,7 +20,8 @@ app.use("/api/events", eventsRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-dbconnect().then(() => {
-    createDefaultAdmin()
+dbconnect().then(async () => {
+    await createDefaultAdmin();
+    await seedDemoData();
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 })

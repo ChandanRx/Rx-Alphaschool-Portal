@@ -11,6 +11,8 @@ import Profile from "./components/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthWrapper from "./components/AuthWrapper"; 
 import Events from "./components/Events";
+import EventApply from "./components/EventApply";
+import NotFound from "./components/NotFound";
 
 const router = createBrowserRouter([
   {
@@ -21,6 +23,7 @@ const router = createBrowserRouter([
       { path: "signup", element: <AuthWrapper><SignUp /></AuthWrapper> },
       { index: true, element: <ProtectedRoute><Home /></ProtectedRoute> },
       { path: "events", element: <ProtectedRoute><Events /></ProtectedRoute> },
+      { path: "events/apply", element: <ProtectedRoute><EventApply /></ProtectedRoute> },
       { path: "teams", element: <ProtectedRoute><Teams /></ProtectedRoute> },
       { path: "register", element: <ProtectedRoute><Register /></ProtectedRoute> },
       { path: "gallery", element: <ProtectedRoute><Gallery /></ProtectedRoute> },
@@ -41,6 +44,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);
