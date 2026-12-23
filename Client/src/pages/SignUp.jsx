@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { motion } from "framer-motion";
+import { API_BASE_URL } from "../config/api";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 
 const staggerParent = {
   hidden: { opacity: 0 },
@@ -45,7 +47,7 @@ const SignUp = () => {
       data.append("password", formData.password);
       if (formData.profile) data.append("profilePic", formData.profile);
 
-      const res = await fetch("https://rx-alphaschool-portal.onrender.com/api/users/register", {
+      const res = await fetch(`${API_BASE_URL}/api/users/register`, {
         method: "POST",
         body: data,
       });
@@ -182,6 +184,18 @@ const SignUp = () => {
               ) : null}
               {loading ? "Creating..." : "Sign Up"}
             </button>
+          </motion.div>
+
+          <motion.div className="flex items-center gap-3 my-2" variants={fadeUp}>
+            <div className="flex-1 h-px bg-gray-300 dark:bg-gray-700" />
+            <span className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              or
+            </span>
+            <div className="flex-1 h-px bg-gray-300 dark:bg-gray-700" />
+          </motion.div>
+
+          <motion.div variants={fadeUp}>
+            <SocialAuthButtons mode="signup" />
           </motion.div>
 
           <motion.p 

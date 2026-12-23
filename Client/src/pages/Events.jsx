@@ -1,379 +1,233 @@
-import React, { useState, useEffect } from "react";
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  ArrowRight, 
-  X, 
-  LayoutGrid, 
-  Trophy 
-} from "lucide-react";
-import { FaFootballBall, FaBasketballBall, FaVolleyballBall } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Calendar, ChevronRight } from "lucide-react";
+import { FaFootballBall, FaBasketballBall, FaTableTennis, FaVolleyballBall, FaSwimmer } from "react-icons/fa";
 import { GiCricketBat, GiHockey, GiTennisRacket } from "react-icons/gi";
-import { MdSportsGymnastics } from "react-icons/md";
-import { motion, AnimatePresence } from "framer-motion";
+import { MdSportsGymnastics, MdSportsKabaddi } from "react-icons/md";
+import { motion } from "motion/react";
+import { API_BASE_URL } from "../config/api";
 
-const staggerParent = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 },
-  },
+const sportIcons = {
+  Football: <FaFootballBall />,
+  Cricket: <GiCricketBat />,
+  Basketball: <FaBasketballBall />,
+  Kabaddi: <MdSportsKabaddi />,
+  Hockey: <GiHockey />,
+  Volleyball: <FaVolleyballBall />,
+  "Table Tennis": <FaTableTennis />,
+  Swimming: <FaSwimmer />,
+  Badminton: <GiTennisRacket />,
+  Athletics: <MdSportsGymnastics />,
 };
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { duration: 0.5, ease: "easeOut" } 
-  },
-};
-
-const defaultEvents = [
-  {
-    id: "e1",
-    sport: "Hockey",
-    tagline: "Speed. Skill. Teamwork.",
-    date: "31 Aug 2025",
-    time: "10:00 AM",
-    venue: "Hockey ground",
-    description: "a friendly match between faculty in our hockey ground",
-    watermark: "HOCKEY",
-    icon: <GiHockey className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-  },
-  {
-    id: "e2",
-    sport: "Cricket",
-    tagline: "Strategy. Patience. Glory.",
-    date: "29 Aug 2025",
-    time: "12:00 AM",
-    venue: "Gymkhana Ground",
-    description: "a t20 match between two rival of our uni.",
-    watermark: "CRICKET",
-    icon: <GiCricketBat className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-  },
-  {
-    id: "e3",
-    sport: "Football",
-    tagline: "Play Hard. Dream Bigger.",
-    date: "05 Sep 2025",
-    time: "4:00 PM",
-    venue: "Main Ground",
-    description: "Inter-department football tournament",
-    watermark: "FOOTBALL",
-    icon: <FaFootballBall className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-  },
-  {
-    id: "e4",
-    sport: "Basketball",
-    tagline: "Fast. Furious. High-Flying.",
-    date: "10 Sep 2025",
-    time: "2:30 PM",
-    venue: "Indoor Sports Complex",
-    description: "Annual inter-college basketball championship knockout stage",
-    watermark: "BASKETBALL",
-    icon: <FaBasketballBall className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-  },
-  {
-    id: "e5",
-    sport: "Volleyball",
-    tagline: "Spike. Serve. Succeed.",
-    date: "15 Sep 2025",
-    time: "11:00 AM",
-    venue: "Outdoor Court 2",
-    description: "Women's league volleyball friendly matches",
-    watermark: "VOLLEYBALL",
-    icon: <FaVolleyballBall className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-  }
-];
-
-const categories = [
-  { id: "All Sports", label: "All Sports", icon: <LayoutGrid className="w-4 h-4" /> },
-  { id: "Football", label: "Football", icon: <FaFootballBall className="w-4 h-4" /> },
-  { id: "Cricket", label: "Cricket", icon: <GiCricketBat className="w-4 h-4" /> },
-  { id: "Basketball", label: "Basketball", icon: <FaBasketballBall className="w-4 h-4" /> },
-  { id: "Hockey", label: "Hockey", icon: <GiHockey className="w-4 h-4" /> },
-  { id: "Volleyball", label: "Volleyball", icon: <FaVolleyballBall className="w-4 h-4" /> },
-  { id: "Badminton", label: "Badminton", icon: <GiTennisRacket className="w-4 h-4" /> },
-  { id: "Athletics", label: "Athletics", icon: <MdSportsGymnastics className="w-4 h-4" /> }
-];
 
 const Events = () => {
-  const [activeCategory, setActiveCategory] = useState("All Sports");
-  const [eventsList, setEventsList] = useState(defaultEvents);
-  const [selectedEvent, setSelectedEvent] = useState(null);
+  const navigate = useNavigate();
+  const [eventsData, setEventsData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [appliedIds, setAppliedIds] = useState(() => {
+    try {
+      const apps = JSON.parse(localStorage.getItem("alpha_event_applications") || "[]");
+      return apps.map((a) => a.eventId);
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
-    const fetchApiEvents = async () => {
-      try {
-        const res = await fetch("https://rx-alphaschool-portal.onrender.com/api/events");
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const formatted = data.map((evt, idx) => {
-            const sportName = evt.sport?.name || evt.sport || "Football";
-            return {
-              id: evt._id || `api-${idx}`,
-              sport: sportName,
-              tagline: evt.tagline || "Passion. Performance. Victory.",
-              date: evt.date ? new Date(evt.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "TBA",
-              time: evt.time || "10:00 AM",
-              venue: evt.venue || "University Ground",
-              description: evt.description || "Official tournament match.",
-              watermark: sportName.toUpperCase(),
-              icon: <Trophy className="w-6 h-6 text-[#4E7031] dark:text-[#FFFC30]" />
-            };
-          });
-          setEventsList([...formatted, ...defaultEvents]);
-        }
-      } catch (err) {
-        console.log("Using default events layout data:", err);
-      }
-    };
-    fetchApiEvents();
+    const savedTheme = localStorage.getItem("theme") === "dark";
+    document.documentElement.classList.toggle("dark", savedTheme);
   }, []);
 
-  const filteredEvents = activeCategory === "All Sports"
-    ? eventsList
-    : eventsList.filter(item => item.sport.toLowerCase() === activeCategory.toLowerCase());
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/events`, {
+          headers: { "Content-Type": "application/json" },
+        });
+        const data = await res.json();
+        setEventsData(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Error fetching events:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  const groupedEvents = eventsData.reduce((acc, event) => {
+    const sportName = event.sport?.name || event.sport || "General";
+    if (!acc[sportName]) acc[sportName] = [];
+    acc[sportName].push({ ...event, icon: sportIcons[sportName] || null });
+    return acc;
+  }, {});
 
   return (
-    <section className="min-h-screen pt-[14vh] pb-16 px-4 sm:px-6 md:px-12 font-poppins bg-[#fdfdf0] dark:bg-[#090908] text-gray-900 dark:text-gray-100 transition-colors duration-500">
-      <motion.div 
-        className="max-w-6xl mx-auto space-y-8"
-        variants={staggerParent}
-        initial="hidden"
-        animate="visible"
-      >
-
-        {/* Top Sports Filter Tabs with Spring Micro-Interactions */}
-        <motion.div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" variants={fadeUp}>
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat.id;
-            return (
-              <motion.button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 250, damping: 20 }}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 whitespace-nowrap shadow-sm ${
-                  isActive
-                    ? "bg-[#4E7031] dark:bg-[#FFFC30] text-white dark:text-gray-950 shadow-md font-bold"
-                    : "bg-white dark:bg-[#181816] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#242420] border border-gray-200/80 dark:border-gray-800"
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label}</span>
-              </motion.button>
-            );
-          })}
-        </motion.div>
-
-        {/* Events Cards List */}
-        <div className="space-y-6">
-          <AnimatePresence>
-            {filteredEvents.map((event, index) => (
-              <motion.div
-                key={event.id}
-                layout
-                variants={fadeUp}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                whileHover={{ y: -4, scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                className="bg-white dark:bg-[#141412] rounded-3xl overflow-hidden border border-gray-200/80 dark:border-gray-800/90 shadow-sm hover:shadow-md transition-all duration-300"
-              >
-                {/* Top Banner Section */}
-                <div className="p-5 sm:p-6 flex items-center justify-between relative overflow-hidden bg-[#f4f9ef] dark:bg-[#131d10]">
-                  <div className="flex items-center gap-4 z-10">
-                    {/* Transparent Icon Logo */}
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center">
-                      {event.icon}
-                    </div>
-
-                    {/* Title & Tagline */}
-                    <div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2E4600] dark:text-[#FFFC30]">
-                        {event.sport}
-                      </h2>
-                      <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 mt-0.5">
-                        {event.tagline}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Watermark Graphic Text */}
-                  <div className="select-none font-black text-3xl sm:text-5xl lg:text-6xl tracking-wider text-lime-900/10 dark:text-lime-300/10 uppercase z-0 font-poppins pr-4 pointer-events-none">
-                    {event.watermark}
-                  </div>
-                </div>
-
-                {/* Bottom Details Row */}
-                <div className="p-5 sm:p-6 bg-white dark:bg-[#141412]">
-                  {/* Desktop Table Headers */}
-                  <div className="hidden md:grid grid-cols-12 gap-4 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 px-1">
-                    <span className="col-span-2">DATE</span>
-                    <span className="col-span-2">TIME</span>
-                    <span className="col-span-3">VENUE</span>
-                    <span className="col-span-3">DESCRIPTION</span>
-                    <span className="col-span-2 text-right">ACTION</span>
-                  </div>
-
-                  {/* Details Row Data */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                    {/* Date */}
-                    <div className="col-span-1 md:col-span-2 flex items-center gap-2 text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
-                      <Calendar className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                      <span>{event.date}</span>
-                    </div>
-
-                    {/* Time */}
-                    <div className="col-span-1 md:col-span-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                      <Clock className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                      <span>{event.time}</span>
-                    </div>
-
-                    {/* Venue */}
-                    <div className="col-span-1 md:col-span-3 flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                      <MapPin className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                      <span>{event.venue}</span>
-                    </div>
-
-                    {/* Description */}
-                    <div className="col-span-1 md:col-span-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-snug">
-                      {event.description}
-                    </div>
-
-                    {/* Action Button with Form Button Micro-Interactions */}
-                    <div className="col-span-1 md:col-span-2 flex justify-start md:justify-end pt-2 md:pt-0">
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        transition={{ type: "spring", stiffness: 250, damping: 20 }}
-                        onClick={() => setSelectedEvent(event)}
-                        className="border border-[#4E7031] dark:border-[#FFFC30] text-[#2E4600] dark:text-[#FFFC30] hover:bg-[#4E7031] hover:text-white dark:hover:bg-[#FFFC30] dark:hover:text-gray-950 font-semibold rounded-full px-5 py-2 text-xs sm:text-sm flex items-center gap-1.5 transition-all duration-300 shadow-sm"
-                      >
-                        <span>View Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </motion.button>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-
-          {filteredEvents.length === 0 && (
-            <div className="text-center py-16 text-gray-500 dark:text-gray-400">
-              No events found for {activeCategory}. Check back soon!
-            </div>
-          )}
-        </div>
-
-      </motion.div>
-
-      {/* Event Details Modal */}
-      <AnimatePresence>
-        {selectedEvent && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+    <div className="px-4 md:px-6 pt-28 pb-14 max-w-[85%] mx-auto font-poppins">
+      <div className="flex items-center justify-between gap-3 pb-4 mb-8 border-b border-gray-200 dark:border-gray-800">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <Link
+            to="/"
+            className="hover:text-lime-600 dark:hover:text-lime-400 transition font-medium"
           >
+            Home
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-lime-600 dark:text-lime-400">
+            <Calendar className="w-4 h-4" />
+            Events Schedule
+          </span>
+        </nav>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center items-center py-32">
+          <svg
+            className="animate-spin h-8 w-8 text-lime-600 dark:text-lime-400"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+          </svg>
+          <span className="ml-3 text-lg font-semibold text-gray-700 dark:text-gray-300">
+            Loading events...
+          </span>
+        </div>
+      ) : eventsData.length === 0 ? (
+        <div className="text-center py-20 text-gray-700 dark:text-gray-300">
+          No events available. Please check back later!
+        </div>
+      ) : (
+        <motion.div
+          className="flex flex-col gap-14"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: 0.25 } },
+          }}
+        >
+          {Object.keys(groupedEvents).map((sport, index, arr) => (
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              transition={{ type: "spring", stiffness: 250, damping: 25 }}
-              className="bg-white dark:bg-[#181816] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-gray-200 dark:border-gray-800"
+              key={sport}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="pb-10"
             >
-              {/* Close Button */}
-              <motion.button
-                whileHover={{ scale: 1.1, rotate: 90 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={() => setSelectedEvent(null)}
-                className="absolute top-5 right-5 p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </motion.button>
-
-              {/* Modal Header */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 flex items-center justify-center">
-                  {selectedEvent.icon}
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl text-lime-600 dark:text-yellow-400">
+                    {groupedEvents[sport][0].icon}
+                  </div>
+                  <h2 className="text-2xl font-bold text-[#2E4600] dark:text-lime-300">
+                    {sport}
+                  </h2>
                 </div>
-                <div>
-                  <h3 className="text-2xl font-extrabold text-[#2E4600] dark:text-[#FFFC30]">
-                    {selectedEvent.sport} Tournament
-                  </h3>
-                  <p className="text-xs text-[#4E7031] dark:text-lime-400 font-semibold uppercase tracking-wider">
-                    {selectedEvent.tagline}
-                  </p>
-                </div>
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-lime-100 text-lime-800 dark:bg-lime-900/50 dark:text-lime-300">
+                  {groupedEvents[sport].length}{" "}
+                  {groupedEvents[sport].length === 1 ? "Event" : "Events"}
+                </span>
               </div>
 
-              {/* Event Details Grid */}
-              <div className="space-y-3 bg-gray-50 dark:bg-[#121210] p-4 rounded-2xl border border-gray-100 dark:border-gray-800/60 text-sm">
-                <div className="flex items-center justify-between py-1 border-b border-gray-200/60 dark:border-gray-800">
-                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#4E7031]" /> Date
-                  </span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{selectedEvent.date}</span>
-                </div>
-
-                <div className="flex items-center justify-between py-1 border-b border-gray-200/60 dark:border-gray-800">
-                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#4E7031]" /> Time
-                  </span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{selectedEvent.time}</span>
-                </div>
-
-                <div className="flex items-center justify-between py-1 border-b border-gray-200/60 dark:border-gray-800">
-                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#4E7031]" /> Venue
-                  </span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{selectedEvent.venue}</span>
-                </div>
-
-                <div className="pt-2">
-                  <span className="text-gray-500 dark:text-gray-400 block mb-1">Description</span>
-                  <p className="text-gray-800 dark:text-gray-200 leading-relaxed text-xs sm:text-sm">
-                    {selectedEvent.description}
-                  </p>
-                </div>
+              <div className="overflow-x-auto rounded-xl shadow-md">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-gray-100 dark:bg-[#222] text-gray-600 dark:text-gray-300 text-sm uppercase tracking-wider">
+                      <th className="py-3 px-4 font-semibold w-16 text-center">Icon</th>
+                      <th className="py-3 px-4 font-semibold min-w-[160px]">Event</th>
+                      <th className="py-3 px-4 font-semibold min-w-[120px]">Event Date</th>
+                      <th className="py-3 px-4 font-semibold min-w-[120px]">Last Date</th>
+                      <th className="py-3 px-4 font-semibold min-w-[120px]">Time</th>
+                      <th className="py-3 px-4 font-semibold min-w-[150px]">Venue</th>
+                      <th className="py-3 px-4 font-semibold">Description</th>
+                      <th className="py-3 px-4 font-semibold text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groupedEvents[sport].map((event, idx) => {
+                      const deadlineDate = event.registrationDeadline
+                        ? new Date(event.registrationDeadline)
+                        : new Date(new Date(event.date).getTime() - 2 * 24 * 60 * 60 * 1000);
+                      const isClosed = deadlineDate < new Date();
+                      return (
+                      <motion.tr
+                        key={event._id || idx}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: idx * 0.1 }}
+                        className="bg-white dark:bg-[#111] border-t border-gray-100 dark:border-gray-800 hover:bg-lime-50/40 dark:hover:bg-[#1a1a1a] transition-all duration-300"
+                      >
+                        <td className="py-4 px-4 text-center text-lime-600 dark:text-yellow-400 text-xl">
+                          {event.icon}
+                        </td>
+                        <td className="py-4 px-4 font-semibold text-gray-900 dark:text-white">
+                          {event.title || `${sport} Match`}
+                        </td>
+                        <td className="py-4 px-4 text-gray-900 dark:text-gray-100 font-medium">
+                          {new Date(event.date).toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </td>
+                        <td className="py-4 px-4 text-xs sm:text-sm font-medium">
+                          <span className={isClosed ? "text-red-500" : "text-lime-700 dark:text-lime-300"}>
+                            {deadlineDate.toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-gray-900 dark:text-gray-100">{event.time}</td>
+                        <td className="py-4 px-4 text-gray-900 dark:text-gray-100">{event.venue}</td>
+                        <td className="py-4 px-4 text-gray-700 dark:text-gray-300">
+                          {event.description}
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          {appliedIds.includes(event._id || event.title) ? (
+                            <span className="inline-block px-3.5 py-1.5 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">
+                              Applied ✓
+                            </span>
+                          ) : isClosed ? (
+                            <span className="inline-block px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                              Closed
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => navigate("/events/apply", { state: { event } })}
+                              className="inline-block px-3.5 py-1.5 rounded-full text-xs font-semibold bg-lime-600 dark:bg-lime-400 text-white dark:text-gray-900 hover:bg-lime-500 dark:hover:bg-lime-300 transition cursor-pointer"
+                            >
+                              Apply
+                            </button>
+                          )}
+                        </td>
+                      </motion.tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
 
-              {/* Modal Action Footer */}
-              <div className="flex gap-3 pt-2">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setSelectedEvent(null)}
-                  className="flex-1 py-3 px-4 rounded-full border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold text-xs sm:text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  Close
-                </motion.button>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 250 }}
-                  onClick={() => {
-                    alert(`Registered interest for ${selectedEvent.sport} match!`);
-                    setSelectedEvent(null);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-full bg-[#4E7031] dark:bg-[#FFFC30] text-white dark:text-gray-950 font-semibold text-xs sm:text-sm hover:bg-[#3d5a25] dark:hover:bg-yellow-300 transition-colors shadow-md"
-                >
-                  RSVP / Register
-                </motion.button>
-              </div>
+              {index !== arr.length - 1 && (
+                <div className="mt-12 h-px bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700 dark:to-transparent"></div>
+              )}
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+          ))}
+        </motion.div>
+      )}
+    </div>
   );
 };
 

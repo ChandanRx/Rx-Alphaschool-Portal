@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_BASE_URL } from "../config/api";
 
 const Teams = () => {
   const [sportsData, setSportsData] = useState([]);
@@ -13,12 +14,12 @@ const Teams = () => {
       try {
         const token = localStorage.getItem("authToken");
 
-        const sportsRes = await fetch("https://rx-alphaschool-portal.onrender.com/api/sports", {
+        const sportsRes = await fetch(`${API_BASE_URL}/api/sports`, {
           headers: { "Content-Type": "application/json" },
         });
         const sports = await sportsRes.json();
 
-        const playersRes = await fetch("https://rx-alphaschool-portal.onrender.com/api/register", {
+        const playersRes = await fetch(`${API_BASE_URL}/api/register`, {
           headers: {
             "Content-Type": "application/json",
             Authorization: token ? `Bearer ${token}` : "",

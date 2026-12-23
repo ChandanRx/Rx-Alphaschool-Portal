@@ -1,5 +1,8 @@
 const User = require("../models/userSchema");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -60,6 +63,97 @@ const loginUser = async (req, res) => {
   }
 };
 
+const googleAuth = async (req, res) => {
+  const { credential } = req.body;
+
+  if (!credential) {
+    return res.status(400).json({ message: "Google credential token is required" });
+  }
+
+  if (!process.env.GOOGLE_CLIENT_ID) {
+    return res.status(500).json({ message: "GOOGLE_CLIENT_ID is not configured on the server" });
+  }
+
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const { sub: googleId, email, name, picture, email_verified } = payload || {};
+
+    if (!email || !email_verified) {
+      return res.status(400).json({ message: "Google account email is not verified" });
+    }
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+
+    if (!user) {
+      user = await User.create({
+        fullname: name || email.split("@")[0],
+        email,
+        googleId,
+        authProvider: "google",
+        profilePic: picture || null,
+      });
+    } else {
+      let updated = false;
+      if (!user.googleId) {
+        user.googleId = googleId;
+        updated = true;
+      }
+      if (!user.profilePic && picture) {
+        user.profilePic = picture;
+        updated = true;
+      }
+      if (updated) {
+        await user.save();
+      }
+    }
+
+    res.json({
+      _id: user._id,
+      fullname: user.fullname,
+      email: user.email,
+      role: user.role,
+      profilePic: user.profilePic,
+      token: generateToken(user),
+    });
+  } catch (err) {
+    res.status(401).json({ message: "Invalid Google token" });
+  }
+};
+
+const demoLogin = async (req, res) => {
+  try {
+    let user = await User.findOne({ email: "demo@alpha.com" });
+    if (!user) {
+      user = await User.create({
+        fullname: "Demo Student",
+        email: "demo@alpha.com",
+        password: "demo123",
+        role: "student",
+        age: 20,
+        department: "Computer Science",
+        sport: "Cricket",
+        contactNumber: "9876543210",
+        status: "accepted",
+      });
+    }
+
+    res.json({
+      _id: user._id,
+      fullname: user.fullname,
+      email: user.email,
+      role: user.role,
+      token: generateToken(user),
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 const viewProfile = async (req, res) => {
  try {
     const user = await User.findById(req.params.id).select("-password");
@@ -104,19 +198,34 @@ const updateStudentStatus = async (req, res) => {
 
 const updateProfile = async (req, res) => {
   const userId = req.params.id; // or get from auth token: req.user.id
-  const { fullname, email, age, department, sport, contactNumber } = req.body;
+  const {
+    fullname,
+    email,
+    age,
+    department,
+    year,
+    rollNumber,
+    bloodGroup,
+    bio,
+    sport,
+    contactNumber,
+  } = req.body;
 
   try {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
     // Update fields if provided
-    if (fullname) user.fullname = fullname;
-    if (email) user.email = email;
-    if (age) user.age = age;
-    if (department) user.department = department;
-    if (sport) user.sport = sport;
-    if (contactNumber) user.contactNumber = contactNumber;
+    if (fullname !== undefined) user.fullname = fullname;
+    if (email !== undefined) user.email = email;
+    if (age !== undefined) user.age = age;
+    if (department !== undefined) user.department = department;
+    if (year !== undefined) user.year = year;
+    if (rollNumber !== undefined) user.rollNumber = rollNumber;
+    if (bloodGroup !== undefined) user.bloodGroup = bloodGroup;
+    if (bio !== undefined) user.bio = bio;
+    if (sport !== undefined) user.sport = sport;
+    if (contactNumber !== undefined) user.contactNumber = contactNumber;
 
     // Update profilePic if file uploaded
     if (req.file) {
@@ -129,11 +238,18 @@ const updateProfile = async (req, res) => {
       _id: user._id,
       fullname: user.fullname,
       email: user.email,
+      role: user.role,
+      status: user.status,
       age: user.age,
       department: user.department,
+      year: user.year,
+      rollNumber: user.rollNumber,
+      bloodGroup: user.bloodGroup,
+      bio: user.bio,
       sport: user.sport,
       contactNumber: user.contactNumber,
       profilePic: user.profilePic,
+      createdAt: user.createdAt,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -144,6 +260,8 @@ const updateProfile = async (req, res) => {
 module.exports = {
   registerUser,
   loginUser,
+  googleAuth,
+  demoLogin,
   getAllStudents,
   updateStudentStatus,
   viewProfile,

@@ -10,9 +10,18 @@ const getEvents = async (req, res) => {
 };
 
 const addEvent = async (req, res) => {
-  const { title, description, date, time, venue, sport } = req.body;
+  const { title, description, date, registrationDeadline, time, venue, eligibility, sport } = req.body;
   try {
-    const event = new Event({ title, description, date, time, venue, sport });
+    const event = new Event({
+      title,
+      description,
+      date,
+      registrationDeadline,
+      time,
+      venue,
+      eligibility,
+      sport,
+    });
     await event.save();
     res.status(201).json(event);
   } catch (err) {

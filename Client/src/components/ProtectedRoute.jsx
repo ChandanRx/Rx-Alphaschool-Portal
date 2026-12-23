@@ -10,7 +10,9 @@ const ProtectedRoute = ({ children, roles }) => {
     return <Navigate to="/signin" replace />;
   }
 
-  if (roles && !roles.includes(user.role)) {
+  const isDemoUser = user?.email === "demo@alpha.com";
+
+  if (roles && !roles.includes(user.role) && !isDemoUser) {
     return <Navigate to="/" replace />;
   }
 

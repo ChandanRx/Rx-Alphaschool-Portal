@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import { API_BASE_URL } from "../config/api";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 
 const staggerParent = {
   hidden: { opacity: 0 },
@@ -33,7 +35,7 @@ const SignIn = () => {
     setLoading(true);
 
     try {
-      const res = await fetch("https://rx-alphaschool-portal.onrender.com/api/users/login", {
+      const res = await fetch(`${API_BASE_URL}/api/users/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -55,6 +57,38 @@ const SignIn = () => {
         setTimeout(() => navigate("/"), 1000);
       } else {
         toast.error(result.message || "Invalid email or password");
+      }
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
+      toast.error("Server error");
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/users/demo-login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const result = await res.json();
+      setLoading(false);
+
+      if (res.ok) {
+        setUser({
+          isAuthenticated: true,
+          role: result.role,
+          token: result.token,
+          fullname: result.fullname,
+          email: result.email,
+        });
+        localStorage.setItem("authToken", result.token);
+        toast.success("Signed in with Demo Account!");
+        setTimeout(() => navigate("/"), 800);
+      } else {
+        toast.error(result.message || "Demo login failed");
       }
     } catch (err) {
       console.error(err);
@@ -144,6 +178,29 @@ const SignIn = () => {
                 </svg>
               ) : null}
               {loading ? "Signing in..." : "Sign In"}
+            </button>
+          </motion.div>
+
+          <motion.div className="flex items-center gap-3 my-2" variants={fadeUp}>
+            <div className="flex-1 h-px bg-gray-300 dark:bg-gray-700" />
+            <span className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              or
+            </span>
+            <div className="flex-1 h-px bg-gray-300 dark:bg-gray-700" />
+          </motion.div>
+
+          <motion.div variants={fadeUp}>
+            <SocialAuthButtons mode="signin" />
+          </motion.div>
+
+          <motion.div variants={fadeUp}>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={loading}
+              className="w-full px-6 py-2.5 rounded-full border border-lime-600 dark:border-lime-400 text-lime-700 dark:text-lime-300 text-sm font-semibold hover:bg-lime-50 dark:hover:bg-lime-950/40 transition cursor-pointer"
+            >
+              Try Demo Account (demo@alpha.com)
             </button>
           </motion.div>
 
