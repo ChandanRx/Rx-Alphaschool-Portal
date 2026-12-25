@@ -54,7 +54,10 @@ const SignIn = () => {
         });
         localStorage.setItem("authToken", result.token);
         toast.success("Signed in successfully!");
-        setTimeout(() => navigate("/"), 1000);
+        setTimeout(
+          () => navigate(result.role === "admin" ? "/dashboard" : "/"),
+          1000
+        );
       } else {
         toast.error(result.message || "Invalid email or password");
       }

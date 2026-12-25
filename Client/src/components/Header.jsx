@@ -41,8 +41,14 @@ const Header = () => {
     `;
   };
 
-  const navLinks = ["/", "/teams", "/gallery", "/events", "/register"];
-  const navNames = ["Home", "Teams", "Gallery", "Events", "Register"];
+  const navLinks =
+    userRole === "admin"
+      ? ["/", "/teams", "/gallery", "/events"]
+      : ["/", "/teams", "/gallery", "/events", "/register"];
+  const navNames =
+    userRole === "admin"
+      ? ["Home", "Teams", "Gallery", "Events"]
+      : ["Home", "Teams", "Gallery", "Events", "Register"];
 
   return (
     <motion.nav

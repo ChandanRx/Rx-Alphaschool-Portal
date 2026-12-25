@@ -25,21 +25,17 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem("authToken");
     if (token) {
       const decoded = decodeToken(token);
-      console.log(decoded);
 
-      if (decoded) {
-        const now = Math.floor(Date.now() / 1000);
-        if (!decoded.exp || decoded.exp > now) {
-          setUser({
-            isAuthenticated: true,
-            role: decoded.role, 
-            token,
-            fullname: decoded.fullname,
-            email: decoded.email,
-          });
-        } else {
-          localStorage.removeItem("authToken");
-        }
+      if (decoded && (!decoded.exp || decoded.exp * 1000 > Date.now())) {
+        setUser({
+          isAuthenticated: true,
+          role: decoded.role,
+          token,
+          fullname: decoded.fullname,
+          email: decoded.email,
+        });
+      } else {
+        localStorage.removeItem("authToken");
       }
     }
   }, []);

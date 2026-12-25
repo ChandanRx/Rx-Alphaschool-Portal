@@ -72,7 +72,9 @@ const registerStudent = async (req, res) => {
 
 const getAllRegistrations = async (req, res) => {
   try {
-    const registrations = await Registration.find().populate("user", "name email");
+    const registrations = await Registration.find()
+      .populate("user", "fullname email")
+      .sort({ createdAt: -1 });
     res.json(registrations);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -81,7 +83,7 @@ const getAllRegistrations = async (req, res) => {
 
 const getRegistrationById = async (req, res) => {
   try {
-    const reg = await Registration.findById(req.params.id).populate("user", "name email");
+    const reg = await Registration.findById(req.params.id).populate("user", "fullname email");
     if (!reg) {
       return res.status(404).json({ message: "Registration not found" });
     }
@@ -103,7 +105,7 @@ const getAcceptedRegistrationsBySport = async (req, res) => {
 
     const registrations = await Registration.find({ status: "accepted" }).populate(
       "user",
-      "fullName email profilePic"
+      "fullname email profilePic"
     );
 
     const sportsMap = {};

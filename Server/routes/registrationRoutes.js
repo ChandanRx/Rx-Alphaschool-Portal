@@ -8,7 +8,7 @@ router.post("/", protect, upload.none(), registerStudent);
 router.get("/", protect, getAllRegistrations);
 router.get("/teams", protect, getAcceptedRegistrationsBySport);
 router.get("/:id", protect, getRegistrationById);
-router.post("/trial-email", protect, sendTrialEmail);
+router.post("/trial-email", protect, adminOnly, sendTrialEmail);
 router.put("/:id/status",protect,adminOnly ,updateRegistrationStatus);
 
 

@@ -4,27 +4,28 @@
 
 ## ✨ Features
 
-- 📝 **Student Registration** – Students can register for sports teams and matches online.  
-- 🛠 **Admin Dashboard** – Admin can accept or reject registrations instantly.  
-- 🏏 **Team Management** – Teams are organized with a max cap (e.g., cricket team max 16 players with pending slots visible).  
-- 📅 **Event Scheduling** – Schedule and manage sports matches with ease.  
-- 🖼 **Photo Gallery** – Showcase event highlights in an elegant gallery.  
+- 📝 **Student Registration** – 2-step Sports Department admission form with custom themed DatePicker (auto-calculated age) & SelectDropdown.
+- 🛠 **Admin Dashboard** – Overview stats, Players search/filter/pagination, AI Trial/Selected/Rejected Mail Composer, Teams (year-wise roster), Sports & Events management.
+- 🏏 **Team Management** – Teams are organized with a max cap (e.g., cricket team max 15 players with slots visible).
+- 📅 **Event Scheduling** – Schedule and manage sports matches with registration deadlines and a dedicated Event Apply page.
+- 🖼 **Photo Gallery** – Search, category filter, pagination, and full Event Article + Photos view.
+- 👤 **Student Profile & Demo Mode** – 1-click Demo Account (`demo@alpha.com` / `demo123`) with seeded data.
 
 ## 🛠 Tech Stack
 
-- **Frontend:** React ⚛️, Tailwind CSS 🎨, Framer Motion 🎞, React Router  
-- **Backend:** Node.js 🚀, Express.js  
-- **Database:** MongoDB 🍃  
-- **Icons:** Lucide React, React Icons  
-- **Auth:** JSON Web Token (JWT) 🔑 or LocalStorage-based session  
+- **Frontend:** React ⚛️, Tailwind CSS 🎨, Framer Motion / Motion 🎞, React Router
+- **Backend:** Node.js 🚀, Express.js, Nodemailer
+- **Database:** MongoDB 🍃
+- **Icons:** Lucide React, React Icons
+- **Auth:** JSON Web Token (JWT) 🔑
 
 ## Screenshots 📸
-<img width="1920" height="1542" alt="screencapture-localhost-5173-register-2025-08-28-17_10_54" src="https://github.com/user-attachments/assets/6501bbdf-2108-43f1-a4e3-afd99907ea7f" />
-<img width="1920" height="1080" alt="Screenshot (9)" src="https://github.com/user-attachments/assets/1dde47ab-5275-43fa-988c-428c015c4733" />
-<img width="1920" height="1080" alt="Screenshot (8)" src="https://github.com/user-attachments/assets/2ad15d15-c6b8-4720-aad9-7c1fe5ddfd71" />
-<img width="1920" height="1080" alt="Screenshot (7)" src="https://github.com/user-attachments/assets/93607726-60f4-428c-a537-8fd155182743" />
-<img width="1920" height="1080" alt="Screenshot (6)" src="https://github.com/user-attachments/assets/6e4bfce9-dddf-40bb-9b36-87412c54523a" />
-<img width="1920" height="1080" alt="Screenshot (2)" src="https://github.com/user-attachments/assets/7c57109e-801c-4933-bddb-462b24f96d26" />
-<img width="1920" height="1080" alt="Screenshot (1)" src="https://github.com/user-attachments/assets/d92f7393-28ee-4d0c-8e0c-2799ce6c6bb7" />
-
-
+<img width="1920" alt="Home" src="docs/screenshots/home.png" />
+<img width="1920" alt="Register" src="docs/screenshots/register.png" />
+<img width="1920" alt="Teams" src="docs/screenshots/teams.png" />
+<img width="1920" alt="Events" src="docs/screenshots/events.png" />
+<img width="1920" alt="Gallery" src="docs/screenshots/gallery.png" />
+<img width="1920" alt="Profile" src="docs/screenshots/profile.png" />
+<img width="1920" alt="Dashboard" src="docs/screenshots/dashboard.png" />
+<img width="1920" alt="Sign In" src="docs/screenshots/signin.png" />
+<img width="1920" alt="Sign Up" src="docs/screenshots/signup.png" />

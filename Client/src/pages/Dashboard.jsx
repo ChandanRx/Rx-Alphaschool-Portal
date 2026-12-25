@@ -132,9 +132,13 @@ const Dashboard = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/register`, { headers: authHeaders });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || "Failed to load players");
+        return;
+      }
       setPlayers(Array.isArray(data) ? data : data.players || []);
     } catch (err) {
-      console.error("Error fetching players:", err);
+      toast.error("Failed to fetch players");
     }
   };
 
@@ -142,9 +146,13 @@ const Dashboard = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/sports`, { headers: authHeaders });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || "Failed to load sports");
+        return;
+      }
       setSports(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error("Error fetching sports:", err);
+      toast.error("Failed to fetch sports");
     }
   };
 
@@ -152,9 +160,13 @@ const Dashboard = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/events`, { headers: authHeaders });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || "Failed to load events");
+        return;
+      }
       setEvents(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error("Error fetching events:", err);
+      toast.error("Failed to fetch events");
     }
   };
 
@@ -173,16 +185,23 @@ const Dashboard = () => {
         headers: authHeaders,
         body: JSON.stringify({ status }),
       });
-      if (!res.ok) throw new Error(`Server returned ${res.status}`);
-      await res.json();
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.message || `Failed to update status (${res.status})`);
+        return;
+      }
+      toast.success(`Player status updated to ${status}`);
       fetchPlayers();
     } catch (err) {
-      console.error("Error updating player status:", err);
+      toast.error("Error updating player status");
     }
   };
 
   const addSport = async () => {
-    if (!newSportName.trim()) return alert("Enter a valid sport name");
+    if (!newSportName.trim()) {
+      toast.error("Enter a valid sport name");
+      return;
+    }
     if (isDemoAdmin) {
       const demoSport = {
         _id: `demo-sport-${Date.now()}`,
@@ -202,13 +221,17 @@ const Dashboard = () => {
         headers: authHeaders,
         body: JSON.stringify({ name: newSportName.trim(), maxPlayers: Number(newSportMaxPlayers) }),
       });
-      if (!res.ok) return alert(await res.text());
-      const newSport = await res.json();
-      setSports([...sports, newSport]);
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.message || "Failed to add sport");
+        return;
+      }
+      setSports((prev) => [...prev, result]);
       setNewSportName("");
       setNewSportMaxPlayers(16);
+      toast.success(`"${result.name}" added successfully`);
     } catch (err) {
-      console.error("Error adding sport:", err);
+      toast.error("Error adding sport");
     }
   };
 
@@ -223,16 +246,22 @@ const Dashboard = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/sports/${id}`, { method: "DELETE", headers: authHeaders });
       const result = await res.json();
-      if (res.ok) setSports(sports.filter((s) => s._id !== id));
-      else alert(result.message);
+      if (res.ok) {
+        setSports((prev) => prev.filter((s) => s._id !== id));
+        toast.success("Sport removed successfully");
+      } else {
+        toast.error(result.message || "Failed to remove sport");
+      }
     } catch (err) {
-      console.error("Error deleting sport:", err);
+      toast.error("Error deleting sport");
     }
   };
 
   const addEvent = async () => {
-    if (!newEventTitle || !newEventDate || !newEventSport || !newEventTime || !newEventVenue)
-      return alert("Please fill all event fields");
+    if (!newEventTitle || !newEventDate || !newEventSport || !newEventTime || !newEventVenue) {
+      toast.error("Please fill all event fields");
+      return;
+    }
 
     if (isDemoAdmin) {
       const matchedSport = sports.find((s) => s._id === newEventSport);
@@ -274,7 +303,7 @@ const Dashboard = () => {
       });
       const result = await res.json();
       if (res.ok) {
-        setEvents([...events, result.event || result]);
+        fetchEvents();
         setNewEventTitle("");
         setNewEventDesc("");
         setNewEventDate("");
@@ -282,9 +311,12 @@ const Dashboard = () => {
         setNewEventTime("");
         setNewEventVenue("");
         setNewEventSport("");
-      } else alert(result.message);
+        toast.success("Event added successfully");
+      } else {
+        toast.error(result.message || "Failed to add event");
+      }
     } catch (err) {
-      console.error("Error adding event:", err);
+      toast.error("Error adding event");
     }
   };
 
@@ -298,9 +330,15 @@ const Dashboard = () => {
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/events/${id}`, { method: "DELETE", headers: authHeaders });
-      if (res.ok) setEvents(events.filter((e) => e._id !== id));
+      const result = await res.json();
+      if (res.ok) {
+        setEvents((prev) => prev.filter((e) => e._id !== id));
+        toast.success("Event removed successfully");
+      } else {
+        toast.error(result.message || "Failed to remove event");
+      }
     } catch (err) {
-      console.error("Error deleting event:", err);
+      toast.error("Error deleting event");
     }
   };
 

@@ -2,7 +2,7 @@ const Event = require("../models/eventSchema");
 
 const getEvents = async (req, res) => {
   try {
-    const events = await Event.find().populate("sport");
+    const events = await Event.find().populate("sport").sort({ _id: -1 });
     res.json(events);
   } catch (err) {
     res.status(500).json({ message: err.message });
